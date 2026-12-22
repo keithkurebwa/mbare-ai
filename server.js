@@ -38,13 +38,13 @@ app.post("/api/chat", async (req, res) => {
             answer: response.text
         });
 
-    } catch (error) {
-        console.error("Gemini error:", error.message);
+  } catch (error) {
+    console.error("Gemini error:", error);
 
-        res.status(500).json({
-            error: "MBARE AI could not generate a response. Please try again."
-        });
-    }
+    res.status(500).json({
+        error: "Gemini error: " + error.message
+    });
+}
 });
 
 app.listen(PORT, () => {
