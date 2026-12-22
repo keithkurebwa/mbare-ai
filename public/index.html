@@ -450,10 +450,10 @@ async function askAI() {
 
         botMessage.textContent = data.answer;
 
-    } catch (error) {
-        botMessage.textContent = "Connection failed. Check Ollama and the server.";
-        console.error(error);
-    }
+   } catch (error) {
+    botMessage.textContent = "MBARE AI Error: " + error.message;
+    console.error("MBARE AI Error:", error);
+}
 }
 
 function suggest(text) {
