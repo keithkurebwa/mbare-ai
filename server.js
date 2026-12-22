@@ -1,58 +1,52 @@
+
 const express = require("express");
 const path = require("path");
+const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: "20kb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+const ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY
+});
 
 app.post("/api/chat", async (req, res) => {
     try {
         const question = req.body.message;
 
-        if (!question || !question.trim()) {
+        if (!question || typeof question !== "string" || !question.trim()) {
             return res.status(400).json({
                 error: "Please enter a question."
             });
         }
 
-        const response = await fetch("http://127.0.0.1:11434/api/chat", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                model: "llama3.2:1b",
-                stream: false,
-                messages: [
-                    {
-                        role: "system",
-                        content: "You are MBARE AI, a helpful all-in-one AI assistant."
-                    },
-                    {
-                        role: "user",
-                        content: question
-                    }
-                ]
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error("AI engine unavailable.");
+        if (!process.env.GEMINI_API_KEY) {
+            return res.status(500).json({
+                error: "AI service is not configured."
+            });
         }
 
-        const data = await response.json();
-        res.json({ answer: data.message.content });
+        const response = await ai.models.generateContent({
+            model: "gemini-3.8-flash",
+            contents: question.trim()
+        });
+
+        res.json({
+            answer: response.text
+        });
 
     } catch (error) {
-        console.error(error);
+        console.error("Gemini error:", error.message);
+
         res.status(500).json({
-            error: "MBARE AI could not generate a response."
+            error: "MBARE AI could not generate a response. Please try again."
         });
     }
 });
 
 app.listen(PORT, () => {
-    console.log(`MBARE AI running at http://localhost:${PORT}`);
+    console.log(`MBARE AI running on port ${PORT}`);
 });
